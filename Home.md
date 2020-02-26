@@ -1,0 +1,3 @@
+Welcome to the `audio_service` wiki!
+
+LICENSE AND COPYRIGHT: This wiki is part of the `audio_service` GitHub repository. As such, the [`audio_service` license and copyright notice](https://github.com/ryanheise/audio_service/blob/master/LICENSE) also covers the contents of this wiki, and contributions to this wiki will be considered as contributions to the `audio_service` repository for the purposes of the [GitHub Terms of Service](https://help.github.com/en/github/site-policy/github-terms-of-service#d-user-generated-content).
