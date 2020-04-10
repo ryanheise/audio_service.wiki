@@ -69,62 +69,7 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-The `AudioServiceWidget` is inserted near the top of the widget tree to encapsulate connection/disconnection logic. If only a single screen in your app uses `audio_service`, you may prefer to wrap just that screen alone in the `AudioServiceWidget. Let's look at this widget:
-
-```dart
-class AudioServiceWidget extends StatefulWidget {
-  final Widget child;
-
-  AudioServiceWidget({@required this.child});
-
-  @override
-  _AudioServiceWidgetState createState() => _AudioServiceWidgetState();
-}
-
-class _AudioServiceWidgetState extends State<AudioServiceWidget>
-    with WidgetsBindingObserver {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    AudioService.connect();
-  }
-
-  @override
-  void dispose() {
-    AudioService.disconnect();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.resumed:
-        AudioService.connect();
-        break;
-      case AppLifecycleState.paused:
-        AudioService.disconnect();
-        break;
-      default:
-        break;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        AudioService.disconnect();
-        return true;
-      },
-      child: widget.child,
-    );
-  }
-}
-```
-
-Note that since connection logic tends to be common between apps, a future version of `audio_service` may provide a widget similar to this out of the box.
+The `AudioServiceWidget` is inserted near the top of the widget tree to maintain the audio service connection. If only a single screen in your app uses `audio_service`, you may prefer to wrap just that screen alone in the `AudioServiceWidget.
 
 Next, define the main screen with two buttons:
 
