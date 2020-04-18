@@ -48,3 +48,26 @@ Then in your background task, you can find this `SendPort` registered in the iso
 SendPort sendPort = IsolateNameServer.lookupPortByName(PORT_NAME);
 sendPort?.send(message);
 ```
+
+## Can I pause audio when receiving an incoming call?
+
+On Android, yes. In your background task, you must override the relevant callbacks for your use case:
+
+```dart
+  /// Called on Android when your app gains the audio focus.
+  void onAudioFocusGained() {}
+
+  /// Called on Android when your app loses audio focus for an unknown
+  /// duration.
+  void onAudioFocusLost() {}
+
+  /// Called on Android when your app loses audio focus temporarily and should
+  /// pause audio output for that duration.
+  void onAudioFocusLostTransient() {}
+
+  /// Called on Android when your app loses audio focus temporarily and may
+  /// lower the audio output volume for that duration.
+  void onAudioFocusLostTransientCanDuck() {}
+```
+
+The behaviour of focus on Android is documented [here](https://developer.android.com/guide/topics/media-apps/audio-focus).
