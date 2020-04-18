@@ -69,7 +69,7 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-The `AudioServiceWidget` is inserted near the top of the widget tree to maintain the audio service connection. If only a single screen in your app uses `audio_service`, you may prefer to wrap just that screen alone in the `AudioServiceWidget.
+The `AudioServiceWidget` should be inserted near the top of the widget tree to maintain the audio service connection across every route in your app.
 
 Next, define the main screen with two buttons:
 
