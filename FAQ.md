@@ -71,3 +71,19 @@ On Android, yes. In your background task, you must override the relevant callbac
 ```
 
 The behaviour of focus on Android is documented [here](https://developer.android.com/guide/topics/media-apps/audio-focus).
+
+## Is it possible to make the headphone (media) buttons work in a text-to-speech app?
+
+There is an issue on Android, but there is a workaround. Android requires an active media sessions to route media button events to, and actual audio needs to be played to activate a media session (text-to-speech does not count). One trick is to play a short segment of silent audio to activate the session. You can use `AudioServiceBackground.androidForceEnableMediaButtons()` to achieve this.
+
+## How do I pass some initial parameters to the background task when starting it?
+
+There is no way to pass parameters on start, but you can use `AudioService.customAction(...)` to pass an arbitrary message to the background after it has started. To ensure it has started, you must await the result of `AudioService.start`:
+
+```dart
+if (await AudioService.start(...)) {
+  AudioService.customAction(...);
+}
+```
+
+If code in your background task's `onStart` method needs to know the value of those parameters, consider moving that code into your `onCustomAction` method.
