@@ -87,3 +87,27 @@ if (await AudioService.start(...)) {
 ```
 
 If code in your background task's `onStart` method needs to know the value of those parameters, consider moving that code into your `onCustomAction` method.
+
+## How do I update a `MediaItem` from the UI?
+
+There is no API for that yet, but you can send arbitrary messages from the UI to your background audio task via a custom action.
+
+## How do I make a custom action?
+
+If you want to send a message from the UI to your background audio task but it is not one of the predefined messages defined in `AudioService`, you can send the message as a custom action. E.g.
+
+```dart
+// In your UI
+AudioService.customAction("setSpeed", 0.5);
+```
+
+And then in your background audio task, implement the `onCustomAction` method:
+
+```dart
+@override
+void onCustomAction(String name, dynamic speed) {
+    _audioPlayer.setSpeed(speed);
+}
+```
+
+Note that the parameter of a custom action can be any data structure that can be encoded by the [standard message codec](https://api.flutter.dev/flutter/services/StandardMessageCodec-class.html).
