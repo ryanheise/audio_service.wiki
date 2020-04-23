@@ -111,3 +111,26 @@ void onCustomAction(String name, dynamic speed) {
 ```
 
 Note that the parameter of a custom action can be any data structure that can be encoded by the [standard message codec](https://api.flutter.dev/flutter/services/StandardMessageCodec-class.html).
+
+## How do I update an existing `MediaItem`?
+
+You cannot update fields in a `MediaItem` object since it is immutable, although in the same style as `ThemeData.copyWith`, you can use `MediaItem.copyWith` to create a copy with some fields modified. e.g.
+
+```dart
+modifiedMediaItem = mediaItem.copyWith(duration: duration);
+```
+
+If you are updating the current media item in your background audio task, remember to broadcast this change to all clients:
+
+```dart
+AudioServiceBackground.setMediaItem(modifiedMediaItem);
+```
+
+If you are updating a media item in the queue in your background audio task, remember to broadcast your modified queue to all clients:
+
+```dart
+myQueue[pos] = modifiedMediaItem;
+AudioServiceBackground.setQueue(myQueue);
+```
+
+Because the background audio task is responsible for performing all of your audio logic, if you want to initiate such a change from your presentation logic (i.e. your UI), the UI needs to send a custom action to your background audio task which can then perform the above actions.
