@@ -134,3 +134,15 @@ AudioServiceBackground.setQueue(myQueue);
 ```
 
 Because the background audio task is responsible for performing all of your audio logic, if you want to initiate such a change from your presentation logic (i.e. your UI), the UI needs to send a custom action to your background audio task which can then perform the above actions.
+
+## How do I test the latest code on git master?
+
+Sometimes you may want to try out the latest code on git master, e.g. to try out a bug fix or new feature that hasn't been released yet. To do so, you can temporarily change your `pubspec.yaml` file to:
+
+```yml
+  audio_service:
+    git:
+      url: https://github.com/ryanheise/audio_service.git
+```
+
+Note that git master is not stable and should not be used in production.
