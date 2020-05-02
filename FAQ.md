@@ -1,5 +1,12 @@
 # Frequently Asked Questions
 
+## Why does nothing happen when calling `AudioService.start()`?
+
+Make sure you have done the following:
+
+1. Your background task entrypoint must be a top-level or static function.
+2. If on Android, you must follow the Android setup instructions in the README file.
+
 ## Why does my app get a `MissingPluginException`?
 
 Make sure you have upgraded your project to the [Flutter 1.12 project structure](https://github.com/flutter/flutter/wiki/Upgrading-pre-1.12-Android-projects) first. If you still get the error, it may be an issue of the specific combination of other plugins you're using. Make sure that the other plugins you're using have also been updated to support Flutter 1.12 (known as the v2 plugin model).
