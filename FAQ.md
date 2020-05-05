@@ -11,6 +11,10 @@ Make sure you have done the following:
 
 Make sure you have upgraded your project to the [Flutter 1.12 project structure](https://github.com/flutter/flutter/wiki/Upgrading-pre-1.12-Android-projects) first. If you still get the error, it may be an issue of the specific combination of other plugins you're using. Make sure that the other plugins you're using have also been updated to support Flutter 1.12 (known as the v2 plugin model).
 
+## Why does the control center not appear on iOS?
+
+This can result from a conflict with the `flutter_tts` plugin, which is also used in the example. (See the open issue [#202](https://github.com/ryanheise/audio_service/issues/202))
+
 ## Can this plugin be used with `alarm_manager`?
 
 I have not personally used it, but if you do try, please ensure your project has been updated to the [Flutter 1.12 project structure](https://github.com/flutter/flutter/wiki/Upgrading-pre-1.12-Android-projects) first. If you still receive a `MissingPluginException`, you can try adding this to your `MainActivity.java` (suggestion by @rohansohonee):
