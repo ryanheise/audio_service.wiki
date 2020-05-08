@@ -4,7 +4,7 @@
 
 Make sure you have done the following:
 
-1. Your background task entrypoint must be a top-level or static function, don't put the same class.
+1. Your background task entrypoint must be a top-level or static function, don't put in the same class.
 2. If on Android, you must follow the Android setup instructions in the README file.
 
 ## Why does my app get a `MissingPluginException`?
