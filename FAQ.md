@@ -15,15 +15,9 @@ Make sure you have upgraded your project to the [Flutter 1.12 project structure]
 
 This can result from a conflict with the `flutter_tts` plugin, which is also used in the example. (See the open issue [#202](https://github.com/ryanheise/audio_service/issues/202))
 
-## Can this plugin be used with `alarm_manager`?
+## Can this plugin be used with `android_alarm_manager`?
 
-I have not personally used it, but if you do try, please ensure your project has been updated to the [Flutter 1.12 project structure](https://github.com/flutter/flutter/wiki/Upgrading-pre-1.12-Android-projects) first. If you still receive a `MissingPluginException`, you can try adding this to your `MainActivity.java` (suggestion by @rohansohonee):
-
-```dart
-public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
-   GeneratedPluginRegistrant.registerWith(flutterEngine);
-}
-```
+As of `audio_service` 0.9.0, a callback set by `android_alarm_manager` can connect to `AudioService` via `AudioService.connect` and communicate with a running background audio task, although currently is not allowed to start a new background audio task (this must be done from an activity, when the app is in the foreground).
 
 ## Can this plugin be used with `audioplayers`
 
@@ -62,34 +56,22 @@ sendPort?.send(message);
 
 ## Can I pause audio when receiving an incoming call?
 
-On Android, yes. In your background task, you must override the relevant callbacks for your use case:
+Yes. In your background task, you must override the relevant callbacks:
 
 ```dart
-  /// Called on Android when your app gains the audio focus.
-  void onAudioFocusGained() {}
-
-  /// Called on Android when your app loses audio focus for an unknown
-  /// duration.
-  void onAudioFocusLost() {}
-
-  /// Called on Android when your app loses audio focus temporarily and should
-  /// pause audio output for that duration.
-  void onAudioFocusLostTransient() {}
-
-  /// Called on Android when your app loses audio focus temporarily and may
-  /// lower the audio output volume for that duration.
-  void onAudioFocusLostTransientCanDuck() {}
+  void onAudioFocusLost(AudioInterruption interruption) {}
+  void onAudioFocusGained(AudioInterruption interruption) {}
 ```
 
-The behaviour of focus on Android is documented [here](https://developer.android.com/guide/topics/media-apps/audio-focus).
+When audio focus is lost, you need to observe and remember whether audio was playing at that time. When audio focus is gained, restore audio playback only if audio was originally playing when it was interrupted and the `interruption` parameter indicates that playback should resume as normal (see the documentation and example for further details).
 
 ## Is it possible to make the headphone (media) buttons work in a text-to-speech app?
 
 There is an issue on Android, but there is a workaround. Android requires an active media sessions to route media button events to, and actual audio needs to be played to activate a media session (text-to-speech does not count). One trick is to play a short segment of silent audio to activate the session. You can use `AudioServiceBackground.androidForceEnableMediaButtons()` to achieve this.
 
-## How do I pass some initial parameters to the background task when starting it?
+## How do I send arbitrary initialisation messages to the background task when starting it?
 
-There is no way to pass parameters on start, but you can use `AudioService.customAction(...)` to pass an arbitrary message to the background after it has started. To ensure it has started, you must await the result of `AudioService.start`:
+Arbitrary parameters can be passed to `AudioService.start` via the `params` parameter. You can use `AudioService.customAction(...)` to pass an arbitrary message to the background task after it has started. To ensure it has started, you must await the result of `AudioService.start`:
 
 ```dart
 if (await AudioService.start(...)) {
@@ -97,27 +79,23 @@ if (await AudioService.start(...)) {
 }
 ```
 
-If code in your background task's `onStart` method needs to know the value of those parameters, consider moving that code into your `onCustomAction` method.
-
-## How do I update a `MediaItem` from the UI?
-
-There is no API for that yet, but you can send arbitrary messages from the UI to your background audio task via a custom action.
-
 ## How do I make a custom action?
 
 If you want to send a message from the UI to your background audio task but it is not one of the predefined messages defined in `AudioService`, you can send the message as a custom action. E.g.
 
 ```dart
 // In your UI
-AudioService.customAction("setSpeed", 0.5);
+AudioService.customAction("setVolume", 0.5);
 ```
 
 And then in your background audio task, implement the `onCustomAction` method:
 
 ```dart
 @override
-void onCustomAction(String name, dynamic speed) {
-    _audioPlayer.setSpeed(speed);
+void onCustomAction(String name, dynamic arguments) {
+    if (name == 'setVolume') {
+        _audioPlayer.setVolume(arguments);
+    }
 }
 ```
 
@@ -143,8 +121,6 @@ If you are updating a media item in the queue in your background audio task, rem
 myQueue[pos] = modifiedMediaItem;
 AudioServiceBackground.setQueue(myQueue);
 ```
-
-Because the background audio task is responsible for performing all of your audio logic, if you want to initiate such a change from your presentation logic (i.e. your UI), the UI needs to send a custom action to your background audio task which can then perform the above actions.
 
 ## How do I test the latest code on git master?
 
