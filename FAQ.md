@@ -35,25 +35,6 @@ If the other plugin does any of these things, the two plugins will overlap in re
 
 If at present `audioplayers` doesn't work for you, you can alternatively try my plugin [`just_audio`](https://pub.dev/packages/just_audio) which was designed with this delineation in mind.
 
-## How can I send custom messages from the background task to the UI?
-
-The plugin doesn't provide an API for this (yet). However, you can use the standard Dart Isolates API to send arbitrary messages between isolates. Typically, the UI will create a `ReceivePort` and then register its `SendPort` in the `IsolateNameServer` under a particular name:
-
-```dart
-_receivePort = ReceivePort();
-_receivePort.listen((message) {
-  // handle message in your UI here
-});
-IsolateNameServer.registerPortWithName(_receivePort.sendPort, PORT_NAME);
-```
-
-Then in your background task, you can find this `SendPort` registered in the isolate name server and send messages via it:
-
-```dart
-SendPort sendPort = IsolateNameServer.lookupPortByName(PORT_NAME);
-sendPort?.send(message);
-```
-
 ## Can I pause audio when receiving an incoming call?
 
 Yes. In your background task, you must override the relevant callbacks:
