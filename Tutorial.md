@@ -38,7 +38,7 @@ Conversely, there are also a number of standard messages for communicating from 
 * `setQueue`
 * `setMediaItem`
 
-Your background audio task should call `setState` to send a message to the UI whenever it changes audio playback states. The defined playback states are `playing`, `paused`, `buffering`, `skippingToNext` and others defined in the `BasicPlaybackState` enum. When your UI receives this message, it should update the UI to reflect the new state. Your background audio task should call `setQueue` to send a message to the UI whenever the queue (aka "playlist") changes, so that the UI can update its display (if you have one), and you should call `setMediaItem` to send a message to the UI whenever the currently playing item changes so that the UI can display this updated information. None of these messages are absolutely required, you will use only the particular messages that you need to communicate state changes that are useful to your app.
+Your background audio task should call `setState` to send a message to the UI whenever it changes audio playback states. The overall playback state is a collection of different states including whether or not audio is playing, whether or not audio is buffering, the playback position, the current playback speed and others. When your UI receives this message, it should update the UI to reflect the new state. Your background audio task should call `setQueue` to send a message to the UI whenever the queue (aka "playlist") changes, so that the UI can update its display (if you have one), and you should call `setMediaItem` to send a message to the UI whenever the currently playing item changes so that the UI can display this updated information. None of these messages are absolutely required, you will use only the particular messages that you need to communicate state changes that are useful to your app.
 
 Your UI receives these messages not via callbacks but instead by listening to the following streams:
 
@@ -46,9 +46,9 @@ Your UI receives these messages not via callbacks but instead by listening to th
 * `AudioService.queueStream`
 * `AudioService.currentMediaItemStream`
 
-This plugin defines a standard set of messages for the following reason: this set of messages can also be understood by other user interfaces besides your Flutter UI, including: smart watches, Android Auto, headphones with play/pause/skip buttons, lock screen, Android media notifications, and the iOS control center. Thus, when your background audio task sends the `setState` message to indicate a transition from `playing` to `paused`, this message will be received not only your Flutter UI, but also your lock screen, your car's Android Auto, and so on. Conversely, if you press the play button on one of these other UIs (e.g. on your watch), this message will be delivered to your background audio task allowing you to process play/pause requests from any connected UI.
+This plugin defines a standard set of messages for the following reason: this set of messages can also be understood by other user interfaces besides your Flutter UI, including: smart watches, Android Auto, headphones with play/pause/skip buttons, lock screen, Android media notifications, and the iOS control center. Thus, when your background audio task sends the `setState` message to indicate a transition from `playing==true` to `playing==false`, this message will be received not only your Flutter UI, but also your lock screen, your car's Android Auto, and so on. Conversely, if you press the play button on one of these other UIs (e.g. on your watch), this message will be delivered to your background audio task allowing you to process play/pause requests from any connected UI.
 
-Your Flutter UI can only send and receive messages to and from the background audio task while it is connected. Typically, your Flutter UI should only remain connected while it is visible, and while not connected, it will stop receiving messages. When your Flutter UI becomes visible, you should call `AudioService.connect`, and when your Flutter UI is gone, you should call `AudioService.disconnect`.
+Your Flutter UI can only send and receive messages to and from the background audio task while it is connected. You can wrap your application in an `AudioServiceWidget` to automatically maintain a connection. Otherwise you can manually call `AudioService.connect` when your UI becomes visible and `AudioService.disconnect` when your UI is gone.
 
 ## Starting and stopping a background audio task
 
@@ -69,7 +69,7 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-The `AudioServiceWidget` should be inserted near the top of the widget tree to maintain the audio service connection across every route in your app.
+The `AudioServiceWidget` should be inserted near the top of the widget tree to automatically maintain the audio service connection across every route in your app.
 
 Next, define the main screen with two buttons:
 
@@ -117,14 +117,20 @@ class AudioPlayerTask extends BackgroundAudioTask {
 
   @override
   Future<void> onStart() async {
+    // Connect to the URL
     await _audioPlayer.setUrl("https://exampledomain.com/song.mp3");
+    // Now we're ready to play
     _audioPlayer.play();
+    // Block until we're ready to shut down the background task
     await _completer.future;
+    // The background task will shut down as soon as we reach the end
+    // of this method.
   }
 
   @override
   void onStop() {
     _audioPlayer.stop();
+    // Allow `onStart` to complete
     _completer.complete();
   }
 }
@@ -151,6 +157,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
 
   @override
   void onStop() {
+    // Allow `onStart` to complete
     _finished = true;
   }
 }
@@ -236,22 +243,37 @@ class AudioPlayerTask extends BackgroundAudioTask {
 
   @override
   Future<void> onStart() async {
+    // Broadcast that we're connecting, and what controls are available.
+    AudioServiceBackground.setState(
+        controls: [pauseControl, stopControl],
+        playing: true,
+        processingState: AudioProcessingState.connecting);
+    // Connect to the URL
+    await _audioPlayer.setUrl("https://exampledomain.com/song.mp3");
+
+    // Now we're ready to play
+    _audioPlayer.play();
     // Broadcast that we're playing, and what controls are available.
     AudioServiceBackground.setState(
         controls: [pauseControl, stopControl],
-        basicState: BasicPlaybackState.playing);
+        playing: true,
+        processingState: AudioProcessingState.ready);
 
-    await _audioPlayer.setUrl("https://exampledomain.com/song.mp3");
-    _audioPlayer.play();
+    // Block until we're ready to shut down the background task
     await _completer.future;
     // Broadcast that we've stopped.
-    AudioServiceBackground.setState(
-        controls: [], basicState: BasicPlaybackState.playing);
+    await AudioServiceBackground.setState(
+        controls: [],
+        playing: false,
+        processingState: AudioProcessingState.stopped);
+    // The background task will shut down as soon as we reach the end
+    // of this method.
   }
 
   @override
   void onStop() {
     _audioPlayer.stop();
+    // Allow `onStart` to complete
     _completer.complete();
   }
 
@@ -260,7 +282,8 @@ class AudioPlayerTask extends BackgroundAudioTask {
     // Broadcast that we're playing, and what controls are available.
     AudioServiceBackground.setState(
         controls: [pauseControl, stopControl],
-        basicState: BasicPlaybackState.playing);
+        playing: true,
+        processingState: AudioProcessingState.ready);
 
     _audioPlayer.play();
   }
@@ -270,7 +293,8 @@ class AudioPlayerTask extends BackgroundAudioTask {
     // Broadcast that we're paused, and what controls are available.
     AudioServiceBackground.setState(
         controls: [playControl, stopControl],
-        basicState: BasicPlaybackState.playing);
+        playing: false,
+        basicState: AudioProcessingState.ready);
 
     _audioPlayer.pause();
   }
@@ -289,16 +313,17 @@ class MainScreen extends StatelessWidget {
         child: StreamBuilder<PlaybackState>(
           stream: AudioService.playbackStateStream,
           builder: (context, snapshot) {
-            final state =
-                snapshot.data?.basicState ?? BasicPlaybackState.stopped;
+            final playing = snapshot.data?.playing ?? false;
+            final processingState = snapshot.data?.processingState
+                ?? AudioProcessingState.stopped;
             return Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (state == BasicPlaybackState.playing)
+                if (playing)
                   RaisedButton(child: Text("Pause"), onPressed: pause)
                 else
                   RaisedButton(child: Text("Play"), onPressed: play),
-                if (state != BasicPlaybackState.stopped)
+                if (processingState != BasicPlaybackState.stopped)
                   RaisedButton(child: Text("Stop"), onPressed: stop),
               ],
             );
