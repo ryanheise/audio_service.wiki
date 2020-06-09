@@ -7,6 +7,20 @@ Make sure you have done the following:
 1. Your background task entrypoint must be a top-level function, i.e. not inside a class.
 2. If on Android, you must follow the Android setup instructions in the README file.
 
+## Why isn't my `onClick` callback being called?
+
+On Android, media button clicks on the headset are handled by a broadcast receiver which must be declared in your `AndroidManifest.xml` file:
+
+```xml
+    <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver" >
+      <intent-filter>
+        <action android:name="android.intent.action.MEDIA_BUTTON" />
+      </intent-filter>
+    </receiver> 
+```
+
+Note that if you configured your project prior to version 0.10.0, your old broadcast receiver configuration will no longer work and must be updated to the one above.
+
 ## Why does my app get a `MissingPluginException`?
 
 Make sure you have upgraded your project to the [Flutter 1.12 project structure](https://github.com/flutter/flutter/wiki/Upgrading-pre-1.12-Android-projects) first. If you still get the error, it may be an issue of the specific combination of other plugins you're using. Make sure that the other plugins you're using have also been updated to support Flutter 1.12 (known as the v2 plugin model).
@@ -101,6 +115,26 @@ If you are updating a media item in the queue in your background audio task, rem
 ```dart
 myQueue[pos] = modifiedMediaItem;
 AudioServiceBackground.setQueue(myQueue);
+```
+
+## How can I stop the background task when the user swipes away the app in the task manager?
+
+For Android, you can override the `onTaskRemoved` callback to control what happens when the user swipes away the task in the task manager. By default, the operating system will just clear your app's activity (UI) from memory leaving your service to run in the background with the audio. But you can override this callback as follows to cause your service to also be shut down:
+
+```dart
+  void onTaskRemoved() {
+    onStop();
+  }
+```
+
+If you use the `androidStopForegroundOnPause` option, when your audio is paused, the operating system moves your service to a lower priority level where it can be destroyed at any time to reclaim memory. If the user swipes away your task under these conditions, the operating system will destroy your service, and you may override this method to do any cleanup. For example:
+
+```dart
+  void onTaskRemoved() {
+    if (!AudioServiceBackground.state.playing) {
+      onStop();
+    }
+  }
 ```
 
 ## How do I test the latest code on git master?
