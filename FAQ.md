@@ -7,9 +7,9 @@ Make sure you have done the following:
 1. Your background task entrypoint must be a top-level function, i.e. not inside a class.
 2. If on Android, you must follow the Android setup instructions in the README file.
 
-## Why isn't my `onClick` callback being called?
+## Why aren't my notification buttons and headset buttons working?
 
-On Android, media button clicks on the headset are handled by a broadcast receiver which must be declared in your `AndroidManifest.xml` file:
+On Android, such button clicks are handled by a broadcast receiver which must be declared in your `AndroidManifest.xml` file:
 
 ```xml
     <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver" >
@@ -19,7 +19,7 @@ On Android, media button clicks on the headset are handled by a broadcast receiv
     </receiver> 
 ```
 
-Note that if you configured your project prior to version 0.10.0, your old broadcast receiver configuration will no longer work and must be updated to the one above.
+If you configured your project prior to version 0.10.0, your old broadcast receiver configuration will no longer work and must be updated to the one above.
 
 ## Why does my app get a `MissingPluginException`?
 
