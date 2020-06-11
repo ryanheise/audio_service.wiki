@@ -125,7 +125,10 @@ class AudioPlayerTask extends BackgroundAudioTask {
 
   @override
   Future<void> onStop() async {
+    // Stop playing audio
     await _audioPlayer.stop();
+    // Shut down this background task
+    await super.onStop();
   }
 }
 ```
@@ -158,6 +161,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
     // Wait for `onStart` to complete
     await _completer.future;
     // Now we're ready to let the isolate shut down
+    await super.onStop();
   }
 }
 ```
@@ -267,8 +271,8 @@ class AudioPlayerTask extends BackgroundAudioTask {
         controls: [],
         playing: false,
         processingState: AudioProcessingState.stopped);
-    // The background task will shut down as soon as we reach the end
-    // of this method.
+    // Shut down this background task
+    await super.onStop();
   }
 
   @override
