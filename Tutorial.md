@@ -19,7 +19,7 @@ Since isolates do not share memory, your UI and background audio task will commu
 * `skipToPrevious`
 * `stop`
 
-The `start` method is special in that it also creates the background isolate.
+The `start` and `stop` methods are special in that they also set up and tear down the background isolate.
 
 Messages are received and handled by your background audio task by defining a subclass of `BackgroundAudioTask` and overriding corresponding callback methods:
 
@@ -38,7 +38,7 @@ Conversely, there are also a number of standard messages for communicating from 
 * `setQueue`
 * `setMediaItem`
 
-Your background audio task should call `setState` to send a message to the UI whenever it changes audio playback states. The overall playback state is a collection of different states including whether or not audio is playing, whether or not audio is buffering, the playback position, the current playback speed and others. When your UI receives this message, it should update the UI to reflect the new state. Your background audio task should call `setQueue` to send a message to the UI whenever the queue (aka "playlist") changes, so that the UI can update its display (if you have one), and you should call `setMediaItem` to send a message to the UI whenever the currently playing item changes so that the UI can display this updated information. None of these messages are absolutely required, you will use only the particular messages that you need to communicate state changes that are useful to your app.
+Your background audio task should call `setState` to send a message to the UI whenever it changes audio playback states. The overall playback state is a collection of different states including whether or not audio is playing, whether or not audio is buffering, the playback position, the current playback speed and others. When your UI receives this message, it should update the UI to reflect the new state. Your background audio task should call `setQueue` to send a message to the UI whenever the queue (aka "playlist") changes, so that the UI can update its display (if you have one), and you should call `setMediaItem` to send a message to the UI whenever the currently playing item changes so that the UI can display this updated information.
 
 Your UI receives these messages not via callbacks but instead by listening to the following streams:
 
@@ -98,7 +98,7 @@ class MainScreen extends StatelessWidget {
 }
 ```
 
-With the UI more or less complete, we now must implement the background audio task which runs in the background isolate. To do this, we define `_backgroundTaskEntrypoint` which must be a top-level or static function that initialises the isolate by calling `AudioServiceBackground.run` as the very first line:
+With the UI more or less complete, we now must implement the background audio task which runs in the background isolate. To do this, we define `_backgroundTaskEntrypoint` which must be a top-level function that initialises the isolate by calling `AudioServiceBackground.run` as the very first line:
 
 ```dart
 _backgroundTaskEntrypoint() {
@@ -116,27 +116,21 @@ class AudioPlayerTask extends BackgroundAudioTask {
   final _completer = Completer();
 
   @override
-  Future<void> onStart() async {
+  Future<void> onStart(Map<String, dynamic> params) async {
     // Connect to the URL
     await _audioPlayer.setUrl("https://exampledomain.com/song.mp3");
     // Now we're ready to play
     _audioPlayer.play();
-    // Block until we're ready to shut down the background task
-    await _completer.future;
-    // The background task will shut down as soon as we reach the end
-    // of this method.
   }
 
   @override
-  void onStop() {
-    _audioPlayer.stop();
-    // Allow `onStart` to complete
-    _completer.complete();
+  Future<void> onStop() async {
+    await _audioPlayer.stop();
   }
 }
 ```
 
-When the UI calls `AudioService.start`, the background isolate is created, and your `onStart` callback is called within that isolate. `audio_service` will shut down the background isolate as soon as the future returned by your `onStart` method completes. When the UI calls `AudioService.stop`, your `onStop` callback is called within the background isolate. In the above example, we use `onStart` to start audio playback, and `onStop` to stop audio playback and also complete the future that causes the background isolate to shut down.
+When the UI calls `AudioService.start`, the background isolate is created, and your `onStart` callback is called within that isolate. When the UI calls `AudioService.stop`, your `onStop` callback is called within the background isolate and the isolate is destroyed as soon as this method completes. In the above example, we use `onStart` to start audio playback, and `onStop` to stop audio playback.
 
 You are free to implement the background audio task callbacks in any way that is appropriate for your app. For example, the following alternative task will use text-to-speech to speak the numbers 1 to 10:
 
@@ -146,6 +140,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 class AudioPlayerTask extends BackgroundAudioTask {
   final _tts = FlutterTts();
   bool _finished = false;
+  Completer _completer = Completer();
 
   @override
   Future<void> onStart() async {
@@ -153,12 +148,16 @@ class AudioPlayerTask extends BackgroundAudioTask {
       _tts.speak("$n");
       await Future.delayed(Duration(seconds: 1);
     }
+    _completer.complete();
   }
 
   @override
   void onStop() {
-    // Allow `onStart` to complete
+    // Stop speaking the numbers
     _finished = true;
+    // Wait for `onStart` to complete
+    await _completer.future;
+    // Now we're ready to let the isolate shut down
   }
 }
 ```
@@ -239,10 +238,9 @@ Now let's update the background audio task to broadcast appropriate state change
 ```dart
 class AudioPlayerTask extends BackgroundAudioTask {
   final AudioPlayer _audioPlayer = AudioPlayer();
-  final _completer = Completer();
 
   @override
-  Future<void> onStart() async {
+  Future<void> onStart(Map<String, dynamic> params) async {
     // Broadcast that we're connecting, and what controls are available.
     AudioServiceBackground.setState(
         controls: [pauseControl, stopControl],
@@ -258,9 +256,12 @@ class AudioPlayerTask extends BackgroundAudioTask {
         controls: [pauseControl, stopControl],
         playing: true,
         processingState: AudioProcessingState.ready);
+  }
 
-    // Block until we're ready to shut down the background task
-    await _completer.future;
+  @override
+  Future<void> onStop() async {
+    // Stop playing audio.
+    _audioPlayer.stop();
     // Broadcast that we've stopped.
     await AudioServiceBackground.setState(
         controls: [],
@@ -271,20 +272,13 @@ class AudioPlayerTask extends BackgroundAudioTask {
   }
 
   @override
-  void onStop() {
-    _audioPlayer.stop();
-    // Allow `onStart` to complete
-    _completer.complete();
-  }
-
-  @override
   void onPlay() {
     // Broadcast that we're playing, and what controls are available.
     AudioServiceBackground.setState(
         controls: [pauseControl, stopControl],
         playing: true,
         processingState: AudioProcessingState.ready);
-
+    // Start playing audio.
     _audioPlayer.play();
   }
 
@@ -295,7 +289,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
         controls: [playControl, stopControl],
         playing: false,
         basicState: AudioProcessingState.ready);
-
+    // Pause the audio.
     _audioPlayer.pause();
   }
 }
