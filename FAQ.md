@@ -62,7 +62,7 @@ When audio focus is lost, you need to observe and remember whether audio was pla
 
 ## Is it possible to make the headphone (media) buttons work in a text-to-speech app?
 
-There is an issue on Android, but there is a workaround. Android requires an active media sessions to route media button events to, and actual audio needs to be played to activate a media session (text-to-speech does not count). One trick is to play a short segment of silent audio to activate the session. You can use `AudioServiceBackground.androidForceEnableMediaButtons()` to achieve this.
+There is an issue on Android, but there is a workaround. Android requires an active media session to route media button events to, and actual audio needs to be played to activate a media session (text-to-speech does not qualify). One trick is to play a short segment of silent audio to activate the session. You can use `AudioServiceBackground.androidForceEnableMediaButtons()` to achieve this.
 
 ## How do I send arbitrary initialisation messages to the background task when starting it?
 
