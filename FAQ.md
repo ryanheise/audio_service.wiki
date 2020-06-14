@@ -74,7 +74,17 @@ if (await AudioService.start(...)) {
 }
 ```
 
-## How do I make a custom action?
+## How do I communicate between the UI and background isolates
+
+As per the README file:
+
+> Keep in mind that your Flutter UI and background task run in separate isolates and do not share memory. The only way they communicate is via message passing. Your Flutter UI will only use the AudioService API to communicate with the background task, while your background task will only use the AudioServiceBackground API to interact with the clients, which include the Flutter UI.
+
+There are a number of predefined messages you can pass from the UI to the background isolate via the `AudioService` API such as `play`, `pause`, `seekTo`, `skipToNext`, etc. If you want to send another message that is not one of the predefined messages in this API, you can use `customAction` (See "How do I send a custom action?").
+
+There are also a number of predefined messages you can pass from the background to the UI isolate via the `AudioServiceBackground` API such as `setState`, `setMediaItem` and `setQueue`. If you want to send another message that is not one of the predefined messages in this API, you can use `sendCustomEvent` (See "How do I send a custom event?").
+
+## How do I send a custom action?
 
 If you want to send a message from the UI to your background audio task but it is not one of the predefined messages defined in `AudioService`, you can send the message as a custom action. E.g.
 
@@ -95,6 +105,25 @@ void onCustomAction(String name, dynamic arguments) {
 ```
 
 Note that the parameter of a custom action can be any data structure that can be encoded by the [standard message codec](https://api.flutter.dev/flutter/services/StandardMessageCodec-class.html).
+
+## How do I send a custom event?
+
+If you want to send an event from your background audio task to the Flutter UI but it is not one of the predefined messages defined in `AudioServiceBackground`, you can send the message as a custom event. E.g.
+
+```dart
+// In your background task
+AudioServiceBackground.sendCustomEvent("itHappened");
+```
+
+And then in your Flutter UI:
+
+```dart
+AudioService.customEventStream.listen((event) {
+  print("Received event: $event");
+}
+```
+
+The event parameter can contain any data permitted by Dart's SendPort/ReceivePort API. Please consult the relevant documentation for further information. This means that you can create your own application-specific event class encapsulating event data relevant to your app.
 
 ## How do I update an existing `MediaItem`?
 
