@@ -90,21 +90,21 @@ If you want to send a message from the UI to your background audio task but it i
 
 ```dart
 // In your UI
-AudioService.customAction("setVolume", 0.5);
+await AudioService.customAction("setVolume", 0.5);
 ```
 
 And then in your background audio task, implement the `onCustomAction` method:
 
 ```dart
 @override
-void onCustomAction(String name, dynamic arguments) {
+Future onCustomAction(String name, dynamic arguments) async {
     if (name == 'setVolume') {
         _audioPlayer.setVolume(arguments);
     }
 }
 ```
 
-Note that the parameter of a custom action can be any data structure that can be encoded by the [standard message codec](https://api.flutter.dev/flutter/services/StandardMessageCodec-class.html).
+Note that the parameter of a custom action can be any data structure that can be encoded by the [standard message codec](https://api.flutter.dev/flutter/services/StandardMessageCodec-class.html). If you return a value from `onCustomAction`, it will also be returned back to the caller of `customAction`.
 
 ## How do I send a custom event?
 
