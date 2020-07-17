@@ -29,9 +29,18 @@ Make sure you have upgraded your project to the [Flutter 1.12 project structure]
 
 This can result from a conflict with the `flutter_tts` plugin, which is also used in the example. (See the open issue [#202](https://github.com/ryanheise/audio_service/issues/202))
 
-## Can this plugin be used with `android_alarm_manager`?
+## Can I connect to AudioService from the background?
 
-As of `audio_service` 0.9.0, a callback set by `android_alarm_manager` can connect to `AudioService` via `AudioService.connect` and communicate with a running background audio task, although currently is not allowed to start a new background audio task (this must be done from an activity, when the app is in the foreground).
+Certain Plugins like android_alarm_manager let your app "wake up" from the background and execute Dart code.
+
+As of `audio_service` 0.9.0, you can connect to `AudioService` from such background Dart code, and then send messages to your already running background audio task. e.g.:
+
+```dart
+await AudioService.connect(); // Note: the "await" is necessary!
+AudioService.play();
+```
+
+It is currently not possible to start a new background audio task from the background on Android, only to communicate with one that is already running. That is, you must still start the background audio task from the main isolate of your Flutter view.
 
 ## Can this plugin be used with `audioplayers`
 
