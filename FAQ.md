@@ -1,11 +1,30 @@
 # Frequently Asked Questions
 
+## I think I found a bug! How can I report it?
+
+First, it is a good idea to search through past GitHub issues to ensure that you are not posting a duplicate issue.
+
+Second, it is a good idea to search through this FAQ, since some errors are not necessarily bugs, and can be avoided.
+
+Finally, click on the [Issues](https://github.com/ryanheise/audio_service/issues) page and click the button to create a new bug report. Follow the instructions carefully and supply all requested information, leaving the section headings intact, but filling in the body of each section. Please do not delete or skip these sections as they are necessary in order to investigate a bug.
+
 ## Why does nothing happen when calling `AudioService.start()`?
 
 Make sure you have done the following:
 
 1. Your background task entrypoint must be a top-level function, i.e. not inside a class.
 2. If on Android, you must follow the Android setup instructions in the README file.
+
+## Why do I get exceptions when I try to call any method on `AudioService`?
+
+You must be connected before you can call `AudioService.start` and your background audio task must be started before you can send any messages to it (e.g. `play`, `skipToNext`, `customAction`, etc.).
+
+`AudioService.start` is an asynchronous method and it takes time to start. The background audio task is not started until this method has completed. If you intend to send messages to the background audio task immediately after starting, you will therefore need to await the call to `start`. e.g.:
+
+```dart
+await AudioService.start(...);
+await AudioService.updateQueue(...);
+```
 
 ## Why aren't my notification buttons and headset buttons working?
 
@@ -23,7 +42,11 @@ If you configured your project prior to version 0.10.0, your old broadcast recei
 
 ## Why does my app get a `MissingPluginException`?
 
-Make sure you have upgraded your project to the [Flutter 1.12 project structure](https://github.com/flutter/flutter/wiki/Upgrading-pre-1.12-Android-projects) first. If you still get the error, it may be an issue of the specific combination of other plugins you're using. Make sure that the other plugins you're using have also been updated to support Flutter 1.12 (known as the v2 plugin model).
+There are a number of possible reasons for this error:
+
+1. You have not yet updated your project to the [Flutter 1.12 project structure](https://github.com/flutter/flutter/wiki/Upgrading-pre-1.12-Android-projects).
+2. You have just recently added a new plugin to your app. You may need to shut down the VM and clear the cache.
+3. Another plugin in your app is preventing normal plugin registration (unfortunately, one misbehaving plugin causes all other plugins in the app to generate the same error, so tracking down which one is causing it is a process of elimination.)
 
 ## Why does the control center not appear on iOS?
 
