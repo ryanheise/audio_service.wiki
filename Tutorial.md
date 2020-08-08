@@ -215,29 +215,13 @@ That's it!
 
 There's one problem with the previous example: The 4 buttons are always visible. Ideally, the visible buttons should reflect the current state of the background audio task. Let's modify the example to manage state changes.
 
-For each state that our app can be in, we need to define the set of media controls that can be used to control playback. This is necessary so that other UIs outside of your Flutter UI will know how they can interact with your audio task. E.g. In Android, this list of controls will be displayed on the lock screen and in a notification as clickable buttons. Here are the controls we will define for our app:
+In the following code, we will update the background audio task to broadcast 3 different kinds of state:
 
-```dart
-final playControl = MediaControl(
-  androidIcon: 'drawable/ic_action_play_arrow',
-  label: 'Play',
-  action: MediaAction.play,
-);
-final pauseControl = MediaControl(
-  androidIcon: 'drawable/ic_action_pause',
-  label: 'Pause',
-  action: MediaAction.pause,
-);
-final stopControl = MediaControl(
-  androidIcon: 'drawable/ic_action_stop',
-  label: 'Stop',
-  action: MediaAction.stop,
-);
-```
+1. `playing` (true or false)
+2. `processingState` (connecting, ready to play or stopped)
+3. `controls` (the set of controls visible in the iOS control center and Android notification)
 
-(See the project README for how to set up the icons for Android.)
-
-Now let's update the background audio task to broadcast appropriate state changes along with the set of media controls that should be available in each state:
+Let's update the background audio task to broadcast appropriate state changes:
 
 ```dart
 class AudioPlayerTask extends BackgroundAudioTask {
@@ -247,7 +231,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
   Future<void> onStart(Map<String, dynamic> params) async {
     // Broadcast that we're connecting, and what controls are available.
     AudioServiceBackground.setState(
-        controls: [pauseControl, stopControl],
+        controls: [MediaControl.pause, MediaControl.stop],
         playing: true,
         processingState: AudioProcessingState.connecting);
     // Connect to the URL
@@ -257,7 +241,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
     _audioPlayer.play();
     // Broadcast that we're playing, and what controls are available.
     AudioServiceBackground.setState(
-        controls: [pauseControl, stopControl],
+        controls: [MediaControl.pause, MediaControl.stop],
         playing: true,
         processingState: AudioProcessingState.ready);
   }
@@ -279,7 +263,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
   void onPlay() {
     // Broadcast that we're playing, and what controls are available.
     AudioServiceBackground.setState(
-        controls: [pauseControl, stopControl],
+        controls: [MediaControl.pause, MediaControl.stop],
         playing: true,
         processingState: AudioProcessingState.ready);
     // Start playing audio.
@@ -290,7 +274,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
   void onPause() {
     // Broadcast that we're paused, and what controls are available.
     AudioServiceBackground.setState(
-        controls: [playControl, stopControl],
+        controls: [MediaControl.play, MediaControl.stop],
         playing: false,
         basicState: AudioProcessingState.ready);
     // Pause the audio.
