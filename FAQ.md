@@ -14,6 +14,7 @@ Make sure you have done the following:
 
 1. Your background task entrypoint must be a top-level function, i.e. not inside a class.
 2. If on Android, you must follow the Android setup instructions in the README file.
+3. The notification on Android won't appear until the first time you call `AudioServiceBackground.setState(playing: true, ...)`.
 
 ## Why do I get exceptions when I try to call any method on `AudioService`?
 
