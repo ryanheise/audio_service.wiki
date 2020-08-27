@@ -276,7 +276,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
     AudioServiceBackground.setState(
         controls: [MediaControl.play, MediaControl.stop],
         playing: false,
-        basicState: AudioProcessingState.ready);
+        processingState: AudioProcessingState.ready);
     // Pause the audio.
     _audioPlayer.pause();
   }
