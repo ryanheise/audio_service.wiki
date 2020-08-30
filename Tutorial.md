@@ -40,7 +40,9 @@ Conversely, there are also a number of standard messages for communicating from 
 
 Your background audio task should call `setState` to send a message to the UI whenever it changes audio playback states. The overall playback state is a collection of different states including whether or not audio is playing, whether or not audio is buffering, the playback position, the current playback speed and others. When your UI receives this message, it should update the UI to reflect the new state. Your background audio task should call `setQueue` to send a message to the UI whenever the queue (aka "playlist") changes, so that the UI can update its display (if you have one), and you should call `setMediaItem` to send a message to the UI whenever the currently playing item changes so that the UI can display this updated information.
 
-Your UI receives these messages not via callbacks but instead by listening to the following streams:
+**Note: The media notification will not show until after the first time you call `setState(playing: true, ...)` AND after you provide information about the currently playing item by calling `setMediaItem`.**
+
+Your Flutter UI receives these messages not via callbacks but instead by listening to the following streams:
 
 * `AudioService.playbackStateStream`
 * `AudioService.queueStream`
