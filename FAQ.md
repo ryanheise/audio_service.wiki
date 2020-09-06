@@ -53,6 +53,14 @@ There are a number of possible reasons for this error:
 
 This can result from a conflict with the `flutter_tts` plugin, which is also used in the example. (See the open issue [#202](https://github.com/ryanheise/audio_service/issues/202))
 
+It can also result from your AVAudioSession settings. Use the [audio_session](https://pub.dev/packages/audio_session) package to configure appropriate AVAudioSession settings for your app. E.g.:
+
+```dart
+audioSession.configure(AudioSessionConfiguration.speech());
+```
+
+(Note: `AudioSessionConfiguration.music()` is reportedly not good default configuration for music apps. If you come up with a better configuration, please consider sharing it [here](https://github.com/ryanheise/audio_session/issues).
+
 ## Can I connect to AudioService from the background?
 
 Certain Plugins like android_alarm_manager let your app "wake up" from the background and execute Dart code.
