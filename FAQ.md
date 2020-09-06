@@ -96,14 +96,15 @@ If at present `audioplayers` doesn't work for you, you can alternatively try my 
 
 ## Can I pause audio when receiving an incoming call?
 
-Yes. In your background task, you must override the relevant callbacks:
+Yes. Some audio players may provide an option to do this for you. If not, you can use the [audio_session](https://pub.dev/packages/audio_session) library to listen to audio interruption events and play/pause as appropriate:
 
 ```dart
-  void onAudioFocusLost(AudioInterruption interruption) {}
-  void onAudioFocusGained(AudioInterruption interruption) {}
+session.interruptionEventStream.listen((event) {
+  // play/pause/duck audio depending on the event
+});
 ```
 
-When audio focus is lost, you need to observe and remember whether audio was playing at that time. When audio focus is gained, restore audio playback only if audio was originally playing when it was interrupted and the `interruption` parameter indicates that playback should resume as normal (see the documentation and example for further details).
+See the [audio_session](https://pub.dev/packages/audio_session) package for further information.
 
 ## Is it possible to make the headphone (media) buttons work in a text-to-speech app?
 
