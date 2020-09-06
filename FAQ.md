@@ -57,9 +57,13 @@ It can also result from your AVAudioSession settings. Use the [audio_session](ht
 
 ```dart
 audioSession.configure(AudioSessionConfiguration.speech());
+// or...
+audioSession.configure(AudioSessionConfiguration.music());
+// or a custom configuration:
+audioSession.configure(...);
 ```
 
-(Note: `AudioSessionConfiguration.music()` is reportedly not good default configuration for music apps. If you come up with a better configuration, please consider sharing it [here](https://github.com/ryanheise/audio_session/issues).
+(Note: The default preset `AudioSessionConfiguration.music()` in audio_session 0.0.4 and earlier had some options set in it that were not appropriate for showing a notification. This is fixed in version 0.0.5 and later.)
 
 ## Can I connect to AudioService from the background?
 
