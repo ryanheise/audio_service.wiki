@@ -6,7 +6,7 @@ The cookbook is open to contributors.
 
 First, make your background audio task aware of each media item you wish to play. This can be initiated by the background audio task itself with `AudioServiceBackground.setQueue` or by the UI with `AudioService.addQueueItem`. The official example already demonstrates how to use `setQueue`, so this cookbook example will assume you're instead calling `addQueueItem` from your Flutter UI passing in the media item details you want to play.
 
-Second, in your button's `onPressed`, call `AudioService.playFromMediaId` with the id of your media item. It is common to use a URL as the idea of your media item.
+Second, in your button's `onPressed`, call `AudioService.playFromMediaId` with the id of your media item. It is common to use a URL as the id of your media item.
 
 Your background audio task could be implemented like this:
 
