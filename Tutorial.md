@@ -85,8 +85,8 @@ class MainScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            RaisedButton(child: Text("Start"), onPressed: start),
-            RaisedButton(child: Text("Stop"), onPressed: stop),
+            ElevatedButton(child: Text("Start"), onPressed: start),
+            ElevatedButton(child: Text("Stop"), onPressed: stop),
           ],
         ),
       ),
@@ -179,8 +179,8 @@ class MainScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
             ...
-            RaisedButton(child: Text("Play"), onPressed: play),
-            RaisedButton(child: Text("Pause"), onPressed: pause),
+            ElevatedButton(child: Text("Play"), onPressed: play),
+            ElevatedButton(child: Text("Pause"), onPressed: pause),
             ...
   }
 
@@ -304,11 +304,11 @@ class MainScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (playing)
-                  RaisedButton(child: Text("Pause"), onPressed: pause)
+                  ElevatedButton(child: Text("Pause"), onPressed: pause)
                 else
-                  RaisedButton(child: Text("Play"), onPressed: play),
+                  ElevatedButton(child: Text("Play"), onPressed: play),
                 if (processingState != BasicPlaybackState.stopped)
-                  RaisedButton(child: Text("Stop"), onPressed: stop),
+                  ElevatedButton(child: Text("Stop"), onPressed: stop),
               ],
             );
           },
