@@ -49,6 +49,22 @@ There are a number of possible reasons for this error:
 2. You have just recently added a new plugin to your app. You may need to shut down the VM and clear the cache.
 3. Another plugin in your app is preventing normal plugin registration (unfortunately, one misbehaving plugin causes all other plugins in the app to generate the same error, so tracking down which one is causing it is a process of elimination.)
 
+In the case of Android, (3) is usually caused by a plugin in your project that is still using the old v1 architecture and needs to be upgraded to the v2 architecture.
+
+### Tracking down the culprit plugin
+
+The simplest way to track down the culprit is as follows:
+
+1. Fork or clone this repository along with its example.
+2. Edit the example's `pubspec.yaml` and add all of your own app's dependencies to it. This should be enough to expose the same error when you run the example.
+3. Now, narrow down the culprit plugin by using the binary search method by hand: Comment out half of your dependencies, and if the example still works, you know the culprit was in the half that you commented out. If it still crashes, then you know it's in the half that you didn't comment out. Either way, you've ruled out half. Next, just take the half of the dependencies that you've narrowed it down to deleting the others, and repeat the binary search process by cutting it in half.
+
+When you find the culprit, you will probably find that it is a plugin that hasn't been updated in a while and therefore doesn't work with the latest plugin architecture. In that case, you can either replace the plugin by an alternative, submit a bug to the project in question, or upgrade the plugin yourself and submit a pull request to that project.
+
+For more information about this error message, view the open Flutter issue [The Dreaded MissingPluginException](https://github.com/flutter/flutter/issues/62006).
+
+Update: If you encounter this error on Android, another approach besides upgrading your plugins to the latest v2 architecture is to patch the flutter tool according to [this comment](https://github.com/flutter/flutter/issues/62006#issuecomment-772819253). Although note that this might complicate things when you use `flutter upgrade`, so you may prefer to get the culprit plugin fixed or replaced instead.
+
 ## Why does the control center not appear on iOS?
 
 This can result from a conflict with the `flutter_tts` plugin, which is also used in the example. (See the open issue [#202](https://github.com/ryanheise/audio_service/issues/202))
