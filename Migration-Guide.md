@@ -1,5 +1,33 @@
 # Migration Guide
 
+## 0.18.0 (preview)
+
+A preview of the 0.18.0 release is available on the `one-isolate` branch ( [README](https://github.com/ryanheise/audio_service/tree/one-isolate) ).
+
+NOTE: While the API is beginning to stabilise, it may still undergo further changes before the final release.
+
+To try out this branch, use the following pubspec dependency:
+
+```yaml
+dependencies:
+  audio_service:
+    git: 
+      url: https://github.com/ryanheise/audio_service.git
+      ref: one-isolate
+```
+
+Basic migration steps:
+
+1. On Android, edit your `AndroidManifest.xml` file by setting the `android:name` attribute of your `<activity>` element to `com.ryanheise.audioservice.AudioServiceActivity` as outlined in the "Android setup" section of the README.
+2. Call `AudioService.init()` in your app's `main()` as per the example in the README, passing any configuration options and callbacks you previously passed into `AudioService.start()`.
+3. Remove any call to `AudioService.start()`. The media notification should now show automatically on the first time you call `play()`.
+4. Remove your corresponding implementation of `onStart()` and move any initialisation code into the constructor or other callbacks as appropriate.
+5. If you use `customAction`/`onCustomAction`, the second argument is now required to be a Map.
+
+Optional (recommended) step:
+
+6. BackgroundAudioTask is deprecated and replaced by AudioHandler, a new composable and mixable API allowing functionality from multiple audio handlers to be combined. To migrate, change your base class from BackgroundAudioTask to BaseAudioHandler and remove the on prefix from each method name (e.g. rename onPlay to play).
+
 ## 0.14.0
 
 This plugin has been split into two separate packages:
