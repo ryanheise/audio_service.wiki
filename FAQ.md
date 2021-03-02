@@ -210,20 +210,20 @@ AudioServiceBackground.setQueue(myQueue);
 
 ## How can I stop the background task when the user swipes away the app in the task manager?
 
-For Android, you can override the `onTaskRemoved` callback to control what happens when the user swipes away the task in the task manager. By default, the operating system will just clear your app's activity (UI) from memory leaving your service to run in the background with the audio. But you can override this callback as follows to cause your service to also be shut down:
+For Android, you can override the `onTaskRemoved` callback to control what happens when the user swipes away the task in the task manager. By default, the operating system will just clear your app's activity (UI) from memory leaving your service to run in the background with the audio. But you can override this callback to cause your service to also be shut down. On your implementation of `BackgroundAudioTask` add:
 
 ```dart
-  void onTaskRemoved() {
-    onStop();
+  Future<void> onTaskRemoved() async {
+    await onStop();
   }
 ```
 
 If you use the `androidStopForegroundOnPause` option, when your audio is paused, the operating system moves your service to a lower priority level where it can be destroyed at any time to reclaim memory. If the user swipes away your task under these conditions, the operating system will destroy your service, and you may override this method to do any cleanup. For example:
 
 ```dart
-  void onTaskRemoved() {
+  Future<void> onTaskRemoved() async {
     if (!AudioServiceBackground.state.playing) {
-      onStop();
+      await onStop();
     }
   }
 ```
