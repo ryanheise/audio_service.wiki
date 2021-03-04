@@ -200,13 +200,13 @@ class AudioPlayerTask extends BackgroundAudioTask {
   ...
 
   @override
-  void onPlay() {
-    _audioPlayer.play();
+  Future<void> onPlay() {
+    await _audioPlayer.play();
   }
 
   @override
-  void onPause() {
-    _audioPlayer.pause();
+  Future<void> onPause() {
+    await _audioPlayer.pause();
   }
 }
 ```
@@ -262,25 +262,25 @@ class AudioPlayerTask extends BackgroundAudioTask {
   }
 
   @override
-  void onPlay() {
+  Future<void> onPlay() {
     // Broadcast that we're playing, and what controls are available.
     AudioServiceBackground.setState(
         controls: [MediaControl.pause, MediaControl.stop],
         playing: true,
         processingState: AudioProcessingState.ready);
     // Start playing audio.
-    _audioPlayer.play();
+    await _audioPlayer.play();
   }
 
   @override
-  void onPause() {
+  Future<void> onPause() {
     // Broadcast that we're paused, and what controls are available.
     AudioServiceBackground.setState(
         controls: [MediaControl.play, MediaControl.stop],
         playing: false,
         processingState: AudioProcessingState.ready);
     // Pause the audio.
-    _audioPlayer.pause();
+    await _audioPlayer.pause();
   }
 }
 ```
