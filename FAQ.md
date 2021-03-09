@@ -64,6 +64,14 @@ When you find the culprit, you will probably find that it is a plugin that hasn'
 For more information about this error message, view the open Flutter issue [The Dreaded MissingPluginException](https://github.com/flutter/flutter/issues/62006).
 
 Update: If you encounter this error on Android, another approach besides upgrading your plugins to the latest v2 architecture is to patch the flutter tool according to [this comment](https://github.com/flutter/flutter/issues/62006#issuecomment-772819253). Although note that this might complicate things when you use `flutter upgrade`, so you may prefer to get the culprit plugin fixed or replaced instead.
+(Note:  Certain plugins (eg await Firebase.initializeApp();) CAN be called BEFORE runApp()  ... at top of:
+void main() async {}
+
+**others (await SharedPreferences.getInstance(); ) MUST be called from a Widget INSIDE of runApp()**
+
+This was confusing to me and has not been clearly stated in any docs I've been able to find.
+
+I suspect a lot of the people seeing "shared_preferences -- No implementation found for method getAll" were making the same mistake as I was ... trying to bind SharedPreferences too early in the load sequence.)  fyi in case it helps ...
 
 ## Why does the control center not appear on iOS?
 
