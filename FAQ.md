@@ -73,6 +73,11 @@ This was confusing to me and has not been clearly stated in any docs I've been a
 
 I suspect a lot of the people seeing "shared_preferences -- No implementation found for method getAll" were making the same mistake as I was ... trying to bind SharedPreferences too early in the load sequence.)  fyi in case it helps ...
 
+Making a call to:
+`WidgetsFlutterBinding.ensureInitialized()`
+
+Should allow you to use `shared_preferences` prior to the `runApp` call as well.
+
 ## Why does the control center not appear on iOS?
 
 This can result from a conflict with the `flutter_tts` plugin, which is also used in the example. (See the open issue [#202](https://github.com/ryanheise/audio_service/issues/202))
