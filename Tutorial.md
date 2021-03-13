@@ -157,7 +157,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
   }
 
   @override
-  void onStop() {
+  void onStop() async {
     // Stop speaking the numbers
     _finished = true;
     // Wait for `onStart` to complete
@@ -200,12 +200,12 @@ class AudioPlayerTask extends BackgroundAudioTask {
   ...
 
   @override
-  Future<void> onPlay() {
+  Future<void> onPlay() async {
     await _audioPlayer.play();
   }
 
   @override
-  Future<void> onPause() {
+  Future<void> onPause() async {
     await _audioPlayer.pause();
   }
 }
@@ -262,7 +262,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
   }
 
   @override
-  Future<void> onPlay() {
+  Future<void> onPlay() async {
     // Broadcast that we're playing, and what controls are available.
     AudioServiceBackground.setState(
         controls: [MediaControl.pause, MediaControl.stop],
@@ -273,7 +273,7 @@ class AudioPlayerTask extends BackgroundAudioTask {
   }
 
   @override
-  Future<void> onPause() {
+  Future<void> onPause() async {
     // Broadcast that we're paused, and what controls are available.
     AudioServiceBackground.setState(
         controls: [MediaControl.play, MediaControl.stop],
