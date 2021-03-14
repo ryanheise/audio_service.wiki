@@ -241,6 +241,10 @@ If you use the `androidStopForegroundOnPause` option, when your audio is paused,
   }
 ```
 
+## Why is the Android seek bar black on some devices?
+
+On some Android devices, the seek bar will only render correctly if the `androidNotificationIcon` option points to a monochrome white icon on a transparent background, and the `notificationColor` is set to a non-transparent color.
+
 ## How do I test the latest code on git master?
 
 Sometimes you may want to try out the latest code on git master, e.g. to try out a bug fix or new feature that hasn't been released yet. To do so, you can temporarily change your `pubspec.yaml` file to:
