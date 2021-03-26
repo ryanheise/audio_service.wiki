@@ -6,7 +6,7 @@ A preview of the 0.18.0 release is available on the `one-isolate` branch ( [READ
 
 NOTE: While the API is beginning to stabilise, it may still undergo further changes before the final release.
 
-To try out this branch, use the following pubspec dependency:
+To try out the head of this branch, use the following pubspec dependency:
 
 ```yaml
 dependencies:
@@ -16,10 +16,20 @@ dependencies:
       ref: one-isolate
 ```
 
+Alternatively you can pin your your pubspec dependency to a specific commit to achieve some level of stability while development continues. For example, the following pins your build to a commit just before the plugin was migrated to a federated architecture:
+
+```yaml
+dependencies:
+  audio_service:
+    git: 
+      url: https://github.com/ryanheise/audio_service.git
+      ref: 9c1dfc4
+```
+
 Basic migration steps:
 
-1. On Android, edit your `AndroidManifest.xml` file by setting the `android:name` attribute of your `<activity>` element to `com.ryanheise.audioservice.AudioServiceActivity` as outlined in the "Android setup" section of the README.
-2. Call `AudioService.init()` in your app's `main()` as per the example in the README, passing any configuration options and callbacks you previously passed into `AudioService.start()`.
+1. On Android, edit your `AndroidManifest.xml` file by setting the `android:name` attribute of your `<activity>` element to `com.ryanheise.audioservice.AudioServiceActivity` as outlined in the "Android setup" section of the [README](https://github.com/ryanheise/audio_service/tree/one-isolate).
+2. Call `AudioService.init()` in your app's `main()` as per the example in the [README](https://github.com/ryanheise/audio_service/tree/one-isolate), passing any configuration options and callbacks you previously passed into `AudioService.start()`.
 3. Remove any call to `AudioService.start()`. The media notification should now show automatically on the first time you call `play()`.
 4. Remove your corresponding implementation of `onStart()` and move any initialisation code into the constructor or other callbacks as appropriate.
 5. If you use `customAction`/`onCustomAction`, the second argument is now required to be a Map.
