@@ -14,7 +14,10 @@ dependencies:
     git: 
       url: https://github.com/ryanheise/audio_service.git
       ref: one-isolate
+      path: audio_service
 ```
+
+(The `path` is required now that audio_service has a federated plugin directory structure in git.)
 
 Alternatively you can pin your your pubspec dependency to a specific commit to achieve some level of stability while development continues. For example, the following pins your build to a commit just before the plugin was migrated to a federated architecture:
 
