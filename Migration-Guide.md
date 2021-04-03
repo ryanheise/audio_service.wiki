@@ -39,7 +39,7 @@ Basic migration steps:
 
 Optional (recommended) step:
 
-6. BackgroundAudioTask is deprecated and replaced by AudioHandler, a new composable and mixable API allowing functionality from multiple audio handlers to be combined. To migrate, change your base class from BackgroundAudioTask to BaseAudioHandler and remove the on prefix from each method name (e.g. rename onPlay to play).
+6. BackgroundAudioTask is deprecated and replaced by AudioHandler, a new composable and mixable API allowing functionality from multiple audio handlers to be combined. To migrate, change your base class from BackgroundAudioTask to BaseAudioHandler, remove the on prefix from each method name (e.g. rename onPlay to play), and instead of using `AudioServiceBackground.setState/setMediaItem/setQueue`, use `playbackState/mediaItem/queue.add`.
 
 ## 0.14.0
 
