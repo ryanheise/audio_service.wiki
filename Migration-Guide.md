@@ -4,7 +4,7 @@
 
 A preview of the 0.18.0 release is available on the `one-isolate` branch ( [README](https://github.com/ryanheise/audio_service/tree/one-isolate) ).
 
-NOTE: While the API is beginning to stabilise, it may still undergo further changes before the final release.
+NOTE: While the API is beginning to stabilise, it may still undergo further changes before the final release. To be notified of any further changes, you may subscribe to #415 .
 
 To try out the head of this branch, use the following pubspec dependency:
 
