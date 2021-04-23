@@ -27,6 +27,7 @@ dependencies:
     git: 
       url: https://github.com/ryanheise/audio_service.git
       ref: 9c1dfc4
+      path: audio_service
 ```
 
 Basic migration steps:
