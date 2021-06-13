@@ -19,28 +19,23 @@ dependencies:
 
 (The `path` is required now that audio_service has a federated plugin directory structure in git.)
 
-Alternatively you can pin your your pubspec dependency to a specific commit to achieve some level of stability while development continues. For example, the following pins your build to a commit just before the plugin was migrated to a federated architecture:
+Alternatively you can pin your your pubspec dependency to a specific commit to achieve some level of stability while development continues.
 
-```yaml
-dependencies:
-  audio_service:
-    git: 
-      url: https://github.com/ryanheise/audio_service.git
-      ref: 9c1dfc4
-      path: audio_service
-```
+Quick migration:
 
-Basic migration steps:
+To continue using deprecated APIs with minimal changes, you just need to do the following steps:
 
 1. On Android, edit your `AndroidManifest.xml` file by setting the `android:name` attribute of your `<activity>` element to `com.ryanheise.audioservice.AudioServiceActivity` as outlined in the "Android setup" section of the [README](https://github.com/ryanheise/audio_service/tree/one-isolate).
-2. Call `AudioService.init()` in your app's `main()` as per the example in the [README](https://github.com/ryanheise/audio_service/tree/one-isolate), passing any configuration options and callbacks you previously passed into `AudioService.start()`.
-3. Remove any call to `AudioService.start()`. The media notification should now show automatically on the first time you call `play()`.
-4. Remove your corresponding implementation of `onStart()` and move any initialisation code into the constructor or other callbacks as appropriate.
-5. If you use `customAction`/`onCustomAction`, the second argument is now required to be a Map.
+2. Rename any enum values that have changed in `AudioProcessingState` and `MediaAction`.
+3. Convert any existing custom actions to accept a map rather than dynamic data.
 
-Optional (recommended) step:
+Full migration:
 
-6. BackgroundAudioTask is deprecated and replaced by AudioHandler, a new composable and mixable API allowing functionality from multiple audio handlers to be combined. To migrate, change your base class from BackgroundAudioTask to BaseAudioHandler, remove the on prefix from each method name (e.g. rename onPlay to play), and instead of using `AudioServiceBackground.setState/setMediaItem/setQueue`, use `playbackState/mediaItem/queue.add`.
+To fully migrate to the new API, complete the above steps and then also complete the following steps:
+
+4. Remove `AudioServiceWidget` from your widget tree.
+5. Convert your background audio task into an audio handler as follows: make it extend `BaseAudioHandler` rather than `BackgroundAudioTask`, remove the `onStart` method, remove the `on` prefix from each other method name (e.g. `onPlay` becomes `play`), and instead of using `AudioServiceBackground.setState/setMediaItem/setQueue` to broadcast state changes, use `playbackState.add/mediaItem.add/queue.add`.
+6. Replace your `AudioService.start()` initialisation logic with a call to `AudioService.init()` in your app's `main()` as per the example in the [README](https://github.com/ryanheise/audio_service/tree/one-isolate), passing any configuration options and callbacks you previously passed into `AudioService.start()`.
 
 ## 0.14.0
 
