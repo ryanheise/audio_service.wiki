@@ -376,7 +376,7 @@ Your audio handler is also responsible for broadcasting state changes to its cli
 
 You add an event to a stream (i.e. broadcast an event) by using code such as `queue.add(myCurrentMediaItem)` where `myCurrentMediaItem` is an object containing metadata about the current item being played (title, artist, etc.). You should broadcast to `mediaItem` whenever the currently playing item changes, you should broadcast to `queue` whenever the playlist changes, and you should broadcast to `playbackState` when the state of playback changes (e.g. `playing` vs `paused`). Broadcasting this information allows, for example, the notification to display the correct metadata and correct state for its buttons.
 
-## Playing and pausing the audio handler
+## Playing and pausing audio
 
 Let's start with a simple app that plays a single mp3 file with a button to play and another button to pause.
 
@@ -570,7 +570,28 @@ class MainScreen extends StatelessWidget {
 
 ```
 
-In the above example, we show either the "play" or the "pause" button depending on the current state, but never both at the same time. We show the "stop" button only if we are currently not stopped.
+In the above example, we show either the "play" or the "pause" button depending on the current state, but never both at the same time.
+
+## Releasing resources
+
+When the app has finished playing audio, it is good practice to release any system resources held for audio playback, and you may also want to deactivate the system notification. The most appropriate media action to handle this case is `stop` which can be implemented in your audio handler as follows:
+
+```dart
+class AudioPlayerHandler extends BaseAudioHandler {
+
+  ...
+
+  @override
+  Future<void> stop() async {
+    // Release any audio decoders back to the system
+    await _player.stop();
+
+    // Set the audio_service state to `idle` to deactivate the notification.
+    playbackState.add(playbackState.value.copyWith(
+      processingState: AudioProcessingState.idle,
+    ));
+  }
+}
 
 ## Conclusion
 
