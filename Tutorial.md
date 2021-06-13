@@ -592,6 +592,7 @@ class AudioPlayerHandler extends BaseAudioHandler {
     ));
   }
 }
+```
 
 ## Conclusion
 
