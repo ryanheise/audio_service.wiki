@@ -1,25 +1,6 @@
 # Migration Guide
 
-## 0.18.0 (preview)
-
-A preview of the 0.18.0 release is available on the `one-isolate` branch ( [README](https://github.com/ryanheise/audio_service/tree/one-isolate) ).
-
-NOTE: While the API is beginning to stabilise, it may still undergo further changes before the final release. To be notified of any further changes, you may subscribe to [#415](https://github.com/ryanheise/audio_service/issues/415) .
-
-To try out the head of this branch, use the following pubspec dependency:
-
-```yaml
-dependencies:
-  audio_service:
-    git: 
-      url: https://github.com/ryanheise/audio_service.git
-      ref: one-isolate
-      path: audio_service
-```
-
-(The `path` is required now that audio_service has a federated plugin directory structure in git.)
-
-Alternatively you can pin your your pubspec dependency to a specific commit to achieve some level of stability while development continues.
+## 0.18.0 (pre-release)
 
 Quick migration:
 
