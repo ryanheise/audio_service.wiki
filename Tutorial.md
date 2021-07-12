@@ -2,7 +2,7 @@
 
 This tutorial walks you through the steps to create a Flutter app that uses `audio_service` to play audio in the background.
 
-There are two tutorials below, one for the current 0.17.x release and one for the 0.18.x preview (recommended).
+There are two tutorials below, one for the current [0.17.x](#017x-tutorial) release and one for the [0.18.x](#018x-tutorial) preview (recommended).
 
 # 0.17.x tutorial
 
