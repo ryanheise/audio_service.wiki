@@ -531,7 +531,7 @@ Next, in the `play` and `pause` methods, let's broadcast that the `playing` stat
     playbackState.add(playbackState.value.copyWith(
       playing: false,
       controls: [MediaControl.play],
-    );
+    ));
     await _player.pause();
   }
 }
