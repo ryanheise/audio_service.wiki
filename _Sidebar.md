@@ -1,0 +1,1 @@
+lo implemente y no funcionó, reproduce pero una vez salgo de la UI la canción se detiene, solo implemente el método onStart y onStop. 
