@@ -181,9 +181,8 @@ Sometimes you may want to try out the latest code on git master, e.g. to try out
 ```yml
 dependencies:
   audio_service:
-    git: 
+    git:
       url: https://github.com/ryanheise/audio_service.git
-      ref: one-isolate
       path: audio_service
 ```
 
