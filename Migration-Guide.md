@@ -1,6 +1,6 @@
 # Migration Guide
 
-## 0.18.0 (pre-release)
+## 0.18.0
 
 Quick migration:
 
