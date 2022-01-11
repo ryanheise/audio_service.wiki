@@ -156,7 +156,7 @@ class AudioPlayerHandler extends BaseAudioHandler {
         processingState: AudioProcessingState.loading,
     ));
     // Connect to the URL
-    _audioPlayer.setUrl("https://exampledomain.com/song.mp3").then((_) {
+    _player.setUrl("https://exampledomain.com/song.mp3").then((_) {
       // Broadcast that we've finished loading
       _playbackState.add(playbackState.value.copyWith(
         processingState: AudioProcessingState.ready,
