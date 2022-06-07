@@ -2,10 +2,6 @@
 
 This tutorial walks you through the steps to create a Flutter app that uses `audio_service` to play audio in the background.
 
-## Prerequisites
-
-You should already have followed the project setup instructions in the `audio_service` [one-isolate README](https://github.com/ryanheise/audio_service/blob/one-isolate/audio_service/README.md).
-
 ## Concepts
 
 This plugin encapsulates all of your audio code in an object called an _audio handler_. This object handles requests to perform _media actions_ such as `play`, `pause` and `seek`. These requests are handled in a uniform way from potentially multiple _clients_ such as the Flutter UI, the notification, a smart watch, a headset, or Android Auto. When your Flutter UI is absent, either in the background or with the screen off, your audio handler may still continue to respond to these other clients.
