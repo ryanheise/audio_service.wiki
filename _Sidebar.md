@@ -1,1 +1,1 @@
-lo implemente y no funcionó, reproduce pero una vez salgo de la UI la canción se detiene, solo implemente el método onStart y onStop. 
+problema con la cache 'package:audio_service/audio_service.dart': Failed assertion: line 917 pos 12: '_cacheManager == null': is not true.
